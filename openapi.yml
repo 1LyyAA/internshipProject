@@ -83,7 +83,7 @@ components:
           type: boolean
     PullRequest:
       type: object
-      required: [ pull_request_id, pull_request_name, author_id, status, assigned_reviewers]
+      required: [ pull_request_id, pull_request_name, author_id, status, assigned_reviewers, createdAt ]
       properties:
         pull_request_id:
           type: string
@@ -102,7 +102,6 @@ components:
         createdAt:
           type: string
           format: date-time
-          nullable: true
         mergedAt:
           type: string
           format: date-time
@@ -276,6 +275,7 @@ paths:
                   author_id: u1
                   status: OPEN
                   assigned_reviewers: [u2, u3]
+                  createdAt: 2025-10-24T12:00:00Z
         '404':
           description: Автор/команда не найдены
           content:
@@ -321,6 +321,7 @@ paths:
                   author_id: u1
                   status: MERGED
                   assigned_reviewers: [u2, u3]
+                  createdAt: 2025-10-24T12:00:00Z
                   mergedAt: 2025-10-24T12:34:56Z
         '404':
           description: PR не найден
@@ -366,6 +367,7 @@ paths:
                   author_id: u1
                   status: OPEN
                   assigned_reviewers: [u3, u5]
+                  createdAt: 2025-10-24T12:00:00Z
                 replaced_by: u5
         '404':
           description: PR или пользователь не найден
