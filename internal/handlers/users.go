@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"app/internal/domain"
-	"app/internal/util"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -38,18 +37,14 @@ func (h *UserHandler) SetFlag(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
 	
 	user, err := h.UserStore.SetUserActiveFlag(flagRequest.UserID, flagRequest.IsActive)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(util.ErrorResponse{Error: *err.(*util.APIError)})
+		HandleAPIError(w, err)
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(domain.SetIsActiveResponse{User: user})
+	WriteJSON(w, http.StatusOK, domain.SetIsActiveResponse{User: user})
 }
 
 func (h *UserHandler) GetReviews(w http.ResponseWriter, r *http.Request) {
@@ -59,17 +54,14 @@ func (h *UserHandler) GetReviews(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := r.URL.Query().Get("user_id")
-	w.Header().Set("Content-Type", "application/json")
 
 	pullRequests, err := h.UserStore.GetUserReviews(userID)
 	if err != nil {
-		w.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(w).Encode(util.ErrorResponse{Error: *err.(*util.APIError)})
+		HandleAPIError(w, err)
 		return
 	}
 	
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(domain.GetReviewResponse{
+	WriteJSON(w, http.StatusOK, domain.GetReviewResponse{
 		UserId:       userID,
 		PullRequests: pullRequests,
 	})

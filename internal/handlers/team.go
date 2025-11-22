@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"app/internal/domain"
-	"app/internal/util"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -40,30 +39,23 @@ func (h *TeamHandler) AddTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-
 	if err := h.TeamStore.AddTeam(team); err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(w).Encode(util.ErrorResponse{Error: *err.(*util.Error)})
+		HandleAPIError(w, err)
 		return
 	}
 
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]any{"team": team,})
+	WriteJSON(w, http.StatusCreated, map[string]any{"team": team,})
 }
 
 func (h *TeamHandler) GetTeam(w http.ResponseWriter, r *http.Request) {
 	teamName := r.URL.Query().Get("team_name")
-	w.Header().Set("Content-Type", "application/json")
 
 	team, err := h.TeamStore.GetTeam(teamName)
 	if err != nil {
-		w.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(w).Encode(util.ErrorResponse{Error: *err.(*util.Error)})
+		HandleAPIError(w, err)
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(team)
+	WriteJSON(w, http.StatusOK, team)
 }
 
